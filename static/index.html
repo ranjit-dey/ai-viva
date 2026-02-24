@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>AI Viva Simulator</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/static/style.css" />
+    </head>
+    <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-indigo-700 text-white shadow-lg py-4">
+            <div class="container mx-auto px-6 max-w-4xl flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <svg
+                        class="h-7 w-7 text-indigo-200"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 14l9-5-9-5-9 5 9 5zm0 0v6M12 8v6"
+                        />
+                    </svg>
+                    <h1 class="text-xl font-semibold tracking-tight">AI Viva Simulator</h1>
+                </div>
+                <!-- Theme: nothing extra needed -->
+            </div>
+        </header>
+
+        <main class="flex-grow container mx-auto px-4 py-6 max-w-3xl">
+            <!-- ======== START CONTAINER ======== -->
+            <div id="start-container" class="fade-in">
+                <!-- Tab Switcher -->
+                <div
+                    class="flex bg-white rounded-xl shadow-sm border border-slate-200 p-1 mb-5"
+                    id="tabSwitcher"
+                >
+                    <button
+                        class="flex-1 py-2.5 px-4 text-sm font-medium rounded-lg transition-all duration-200 tab-btn active-tab bg-indigo-50 text-indigo-700 shadow-sm"
+                        data-target="pdf-tab"
+                    >
+                        📄 Upload PDF
+                    </button>
+                    <button
+                        class="flex-1 py-2.5 px-4 text-sm font-medium rounded-lg transition-all duration-200 tab-btn text-slate-500 hover:text-slate-700"
+                        data-target="topic-tab"
+                    >
+                        🧠 Practice by Topic
+                    </button>
+                </div>
+
+                <!-- Config Card -->
+                <div class="card mb-4">
+                    <!-- ── PDF TAB ── -->
+                    <div id="pdf-tab" class="tab-content">
+                        <h2 class="text-lg font-semibold mb-1">Upload Study Material</h2>
+                        <p class="text-slate-500 text-sm mb-5">
+                            Upload a PDF — AI generates viva questions strictly from its content.
+                        </p>
+
+                        <div
+                            id="drop-zone"
+                            class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:border-indigo-400 hover:bg-slate-50 cursor-pointer transition-colors mb-4"
+                        >
+                            <svg
+                                class="mx-auto h-10 w-10 text-slate-400 mb-2"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                                />
+                            </svg>
+                            <p class="text-sm text-slate-600 font-medium">
+                                Click to upload or drag & drop
+                            </p>
+                            <p class="text-xs text-slate-400 mt-1">PDF up to 10MB</p>
+                            <input type="file" id="pdfFile" class="hidden" accept=".pdf" />
+                        </div>
+
+                        <div
+                            id="file-preview"
+                            class="hidden items-center justify-between p-3 rounded-lg border border-indigo-100 bg-indigo-50/50 mb-4"
+                        >
+                            <div class="flex items-center gap-2 overflow-hidden">
+                                <svg
+                                    class="h-5 w-5 text-indigo-500 shrink-0"
+                                    fill="currentColor"
+                                    viewBox="0 0 20 20"
+                                >
+                                    <path
+                                        fill-rule="evenodd"
+                                        d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z"
+                                        clip-rule="evenodd"
+                                    />
+                                </svg>
+                                <span
+                                    id="file-name"
+                                    class="text-sm font-medium text-slate-700 truncate"
+                                    >document.pdf</span
+                                >
+                            </div>
+                            <button
+                                id="remove-file"
+                                class="text-slate-400 hover:text-red-500 transition-colors ml-2 shrink-0"
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <button
+                            id="btn-upload"
+                            class="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                            disabled
+                        >
+                            Generate Questions
+                        </button>
+                    </div>
+
+                    <!-- ── TOPIC TAB ── -->
+                    <div id="topic-tab" class="tab-content hidden">
+                        <h2 class="text-lg font-semibold mb-1">Practice by Topic</h2>
+                        <p class="text-slate-500 text-sm mb-4">
+                            Enter any academic topic. The AI examiner will ask structured questions.
+                        </p>
+
+                        <input
+                            type="text"
+                            id="topicInput"
+                            class="custom-input mb-3"
+                            placeholder="e.g. DBMS Normalization, TCP/IP, OS Deadlocks..."
+                        />
+
+                        <!-- Popular Topic Chips (Feature 10) -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="text-xs text-slate-500 w-full font-medium"
+                                >Quick topics:</span
+                            >
+                            <button class="topic-chip" data-topic="Operating Systems - Deadlocks">
+                                OS Deadlocks
+                            </button>
+                            <button class="topic-chip" data-topic="DBMS - Normalization">
+                                DBMS Normal Forms
+                            </button>
+                            <button class="topic-chip" data-topic="Computer Networks - TCP/IP">
+                                TCP/IP
+                            </button>
+                            <button class="topic-chip" data-topic="Data Structures - Binary Trees">
+                                Binary Trees
+                            </button>
+                            <button
+                                class="topic-chip"
+                                data-topic="OOP Concepts - Inheritance & Polymorphism"
+                            >
+                                OOP Concepts
+                            </button>
+                            <button class="topic-chip" data-topic="Software Engineering - SDLC">
+                                SDLC
+                            </button>
+                            <button
+                                class="topic-chip"
+                                data-topic="Computer Architecture - Cache Memory"
+                            >
+                                Cache Memory
+                            </button>
+                            <button class="topic-chip" data-topic="Algorithms - Sorting">
+                                Sorting Algorithms
+                            </button>
+                        </div>
+
+                        <button
+                            id="btn-topic"
+                            class="w-full btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                            disabled
+                        >
+                            Generate Questions
+                        </button>
+                    </div>
+
+                    <!-- Start Loader -->
+                    <div id="start-loader" style="display: none" class="text-center py-8">
+                        <div class="loader-spinner mx-auto mb-3"></div>
+                        <p id="loader-text" class="text-slate-600 font-medium text-sm">
+                            Generating questions...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ── CONFIG OPTIONS (shared) ── -->
+                <div id="config-panel" class="card">
+                    <h3 class="text-sm font-semibold text-slate-600 uppercase tracking-wide mb-4">
+                        Session Options
+                    </h3>
+
+                    <!-- Question Type -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-2"
+                            >Question Type</label
+                        >
+                        <div class="flex gap-2">
+                            <button
+                                class="qtype-btn active-qtype flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-type="written"
+                            >
+                                ✍️ Written
+                            </button>
+                            <button
+                                class="qtype-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-type="mcq"
+                            >
+                                🔘 MCQ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-slate-700 mb-2"
+                            >Difficulty</label
+                        >
+                        <div class="flex gap-2">
+                            <button
+                                class="diff-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-diff="easy"
+                            >
+                                😊 Easy
+                            </button>
+                            <button
+                                class="diff-btn active-diff flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-diff="medium"
+                            >
+                                🎯 Medium
+                            </button>
+                            <button
+                                class="diff-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-diff="hard"
+                            >
+                                😈 Hard
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question Count -->
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-2"
+                            >Number of Questions</label
+                        >
+                        <div class="flex gap-2">
+                            <button
+                                class="count-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-count="5"
+                            >
+                                5
+                            </button>
+                            <button
+                                class="count-btn active-count flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-count="6"
+                            >
+                                6
+                            </button>
+                            <button
+                                class="count-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-count="8"
+                            >
+                                8
+                            </button>
+                            <button
+                                class="count-btn flex-1 py-2 text-sm font-medium rounded-lg border transition-all"
+                                data-count="10"
+                            >
+                                10
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== VIVA CONTAINER ======== -->
+            <div id="viva-container" class="hidden fade-in space-y-4">
+                <!-- Top Status Bar -->
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <span
+                            id="mode-indicator"
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800"
+                            >Topic</span
+                        >
+                        <span
+                            id="qtype-indicator"
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800"
+                            >Written</span
+                        >
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <!-- Timer (Feature 7) -->
+                        <span
+                            id="question-timer"
+                            class="text-xs font-mono bg-slate-100 px-2 py-1 rounded-md text-slate-500"
+                            >⏱ 0:00</span
+                        >
+                        <!-- Running Score (Feature 3) -->
+                        <span id="running-score" class="text-xs font-medium text-slate-500"
+                            >Avg: —</span
+                        >
+                        <button
+                            id="btn-restart"
+                            class="text-xs text-slate-400 hover:text-red-500 transition-colors"
+                        >
+                            ✕ Quit
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar (Feature 4) -->
+                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div
+                        id="progress-bar"
+                        class="h-full bg-indigo-500 rounded-full transition-all duration-500"
+                        style="width: 0%"
+                    ></div>
+                </div>
+                <p class="text-xs text-slate-400 text-right -mt-2" id="progress-text">
+                    Question 1 of 6
+                </p>
+
+                <!-- Question Card -->
+                <div class="card border-t-4 border-t-indigo-500">
+                    <div class="flex justify-between items-start gap-3 mb-4">
+                        <h3
+                            class="text-base font-medium text-slate-800 leading-relaxed flex-1"
+                            id="question-text"
+                        >
+                            Loading question...
+                        </h3>
+                        <!-- Copy Button (Feature 11) -->
+                        <button
+                            id="btn-copy-question"
+                            title="Copy question"
+                            class="text-slate-300 hover:text-indigo-500 transition-colors shrink-0 mt-0.5"
+                        >
+                            <svg
+                                class="h-4 w-4"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
+                                />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Hint Box (Feature 5) - hidden by default -->
+                    <div
+                        id="hint-box"
+                        class="hidden bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800"
+                    >
+                        <span class="font-semibold">💡 Hint: </span><span id="hint-text"></span>
+                    </div>
+
+                    <!-- ── WRITTEN ANSWER SECTION ── -->
+                    <div id="written-section">
+                        <!-- Confidence Rating (Feature 12) -->
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-xs text-slate-500 font-medium">Confidence:</span>
+                            <div id="confidence-rating" class="flex gap-1">
+                                <button
+                                    class="conf-btn text-lg opacity-40 hover:opacity-100 transition-opacity"
+                                    data-conf="1"
+                                    title="Not confident"
+                                >
+                                    😟
+                                </button>
+                                <button
+                                    class="conf-btn text-lg opacity-40 hover:opacity-100 transition-opacity"
+                                    data-conf="2"
+                                    title="Slightly confident"
+                                >
+                                    😐
+                                </button>
+                                <button
+                                    class="conf-btn text-lg opacity-40 hover:opacity-100 transition-opacity"
+                                    data-conf="3"
+                                    title="Fairly confident"
+                                >
+                                    🙂
+                                </button>
+                                <button
+                                    class="conf-btn text-lg opacity-40 hover:opacity-100 transition-opacity"
+                                    data-conf="4"
+                                    title="Confident"
+                                >
+                                    😊
+                                </button>
+                                <button
+                                    class="conf-btn text-lg opacity-40 hover:opacity-100 transition-opacity"
+                                    data-conf="5"
+                                    title="Very confident"
+                                >
+                                    🤩
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea
+                            id="answerText"
+                            rows="4"
+                            class="custom-input mb-3 resize-none"
+                            placeholder="Type your answer here..."
+                        ></textarea>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex gap-2">
+                                <!-- Hint Button (Feature 5) -->
+                                <button id="btn-hint" class="btn-secondary text-xs py-2 px-3">
+                                    💡 Hint
+                                </button>
+                                <!-- Skip Button (Feature 6) -->
+                                <button id="btn-skip" class="btn-secondary text-xs py-2 px-3">
+                                    ⏭ Skip
+                                </button>
+                            </div>
+                            <button
+                                id="btn-submit-answer"
+                                class="btn-primary text-sm py-2 px-5 flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                <span>Submit</span>
+                                <div id="submit-loader" class="loader-dots" style="display: none">
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ── MCQ OPTIONS SECTION ── -->
+                    <div id="mcq-section" class="hidden">
+                        <div id="mcq-options" class="grid grid-cols-1 gap-2 mb-3"></div>
+                        <div class="flex gap-2 mt-3">
+                            <button id="btn-hint-mcq" class="btn-secondary text-xs py-2 px-3">
+                                💡 Hint
+                            </button>
+                            <button id="btn-skip-mcq" class="btn-secondary text-xs py-2 px-3">
+                                ⏭ Skip
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Written Result Card -->
+                <div
+                    id="result-card"
+                    class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden slide-up"
+                >
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h4
+                                class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1"
+                            >
+                                Examiner Feedback
+                            </h4>
+                            <p
+                                class="text-slate-800 font-medium text-sm"
+                                id="result-feedback-brief"
+                            >
+                                Good effort!
+                            </p>
+                        </div>
+                        <div
+                            class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-100 min-w-[72px]"
+                        >
+                            <span
+                                class="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-br"
+                                id="score-display"
+                                >—</span
+                            >
+                            <span class="text-xs text-slate-400">/10</span>
+                        </div>
+                    </div>
+                    <div class="p-5 bg-slate-50/50">
+                        <p class="text-sm text-slate-700 leading-relaxed mb-4" id="result-feedback">
+                            Feedback here.
+                        </p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-red-50 border border-red-100 rounded-lg p-3">
+                                <p
+                                    class="text-xs font-bold text-red-600 uppercase tracking-wide mb-1"
+                                >
+                                    ⚠ Weak Area
+                                </p>
+                                <p class="text-sm text-red-800 font-medium" id="result-weak-area">
+                                    —
+                                </p>
+                            </div>
+                            <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-3">
+                                <p
+                                    class="text-xs font-bold text-indigo-600 uppercase tracking-wide mb-1"
+                                >
+                                    📖 Revise
+                                </p>
+                                <p
+                                    class="text-sm text-indigo-800 font-medium"
+                                    id="result-improvement-tip"
+                                >
+                                    —
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white border-t border-slate-100 flex justify-end">
+                        <button id="btn-next-question" class="btn-primary py-2 px-6 text-sm">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ======== SUMMARY SCREEN ======== -->
+            <div id="summary-container" class="hidden fade-in">
+                <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+                    <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 p-6 text-white">
+                        <h2 class="text-xl font-bold mb-1">🎓 Viva Complete!</h2>
+                        <p class="text-indigo-200 text-sm">Here's your session summary</p>
+                        <div class="flex gap-6 mt-4">
+                            <div class="text-center">
+                                <div class="text-3xl font-black" id="summary-avg-score">—</div>
+                                <div class="text-xs text-indigo-200">Avg Score</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-black" id="summary-total-q">—</div>
+                                <div class="text-xs text-indigo-200">Questions</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-black" id="summary-skipped">—</div>
+                                <div class="text-xs text-indigo-200">Skipped</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-black" id="summary-time">—</div>
+                                <div class="text-xs text-indigo-200">Minutes</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        id="summary-items"
+                        class="divide-y divide-slate-100 max-h-[400px] overflow-y-auto"
+                    ></div>
+
+                    <div class="p-4 border-t border-slate-100 flex gap-3 justify-end">
+                        <button
+                            id="btn-export-pdf"
+                            class="btn-secondary py-2 px-4 text-sm flex items-center gap-2"
+                        >
+                            📄 Export PDF
+                        </button>
+                        <button id="btn-new-session" class="btn-primary py-2 px-4 text-sm">
+                            🔄 New Session
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200">
+            AI Viva Simulator • Powered by FastAPI & Gemini
+        </footer>
+
+        <script src="/static/app.js"></script>
+    </body>
+</html>
