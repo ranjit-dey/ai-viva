@@ -4,6 +4,26 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>AI Viva Simulator</title>
+
+        <!-- PWA -->
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#4f46e5" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="AI Viva" />
+        <link rel="apple-touch-icon" href="/static/ai-viva.png" />
+
+        <!-- Favicon -->
+        <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg" />
+        <link rel="shortcut icon" href="/static/icons/icon.svg" />
+
+        <!-- SEO -->
+        <meta
+            name="description"
+            content="AI-powered viva voce exam simulator with MCQs, written Q&A, hints, and PDF export."
+        />
+
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
         <link
@@ -11,6 +31,18 @@
             rel="stylesheet"
         />
         <link rel="stylesheet" href="/static/style.css" />
+
+        <!-- Service Worker Registration -->
+        <script>
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker
+                        .register('/sw.js')
+                        .then((reg) => console.log('[SW] Registered:', reg.scope))
+                        .catch((err) => console.warn('[SW] Failed:', err))
+                })
+            }
+        </script>
     </head>
     <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
         <!-- Header -->
@@ -36,7 +68,7 @@
             </div>
         </header>
 
-        <main class="flex-grow container mx-auto px-4 py-6 max-w-3xl">
+        <main class="grow container mx-auto px-4 py-6 max-w-3xl">
             <!-- ======== START CONTAINER ======== -->
             <div id="start-container" class="fade-in">
                 <!-- Tab Switcher -->
@@ -489,7 +521,7 @@
                             class="flex flex-col items-center justify-center p-3 rounded-xl bg-slate-50 border border-slate-100 min-w-[72px]"
                         >
                             <span
-                                class="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-br"
+                                class="text-4xl font-black bg-clip-text text-transparent bg-linear-to-br"
                                 id="score-display"
                                 >—</span
                             >
@@ -537,7 +569,7 @@
             <!-- ======== SUMMARY SCREEN ======== -->
             <div id="summary-container" class="hidden fade-in">
                 <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-                    <div class="bg-gradient-to-r from-indigo-600 to-indigo-700 p-6 text-white">
+                    <div class="bg-linear-to-r from-indigo-600 to-indigo-700 p-6 text-white">
                         <h2 class="text-xl font-bold mb-1">🎓 Viva Complete!</h2>
                         <p class="text-indigo-200 text-sm">Here's your session summary</p>
                         <div class="flex gap-6 mt-4">

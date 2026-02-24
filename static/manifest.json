@@ -1,0 +1,42 @@
+{
+    "name": "AI Viva Simulator",
+    "short_name": "AI Viva",
+    "description": "Practice viva voce exams with AI-generated questions, MCQs, instant feedback, and PDF export.",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#4f46e5",
+    "theme_color": "#4f46e5",
+    "orientation": "portrait-primary",
+    "scope": "/",
+    "icons": [
+        {
+            "src": "/static/ai-viva.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/ai-viva.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/static/ai-viva.png",
+            "sizes": "any",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Practice by Topic",
+            "short_name": "Topic",
+            "description": "Start a topic-based viva session",
+            "url": "/?tab=topic",
+            "icons": [{ "src": "/static/ai-viva.png", "sizes": "512x512" }]
+        }
+    ],
+    "categories": ["education", "productivity"],
+    "lang": "en"
+}

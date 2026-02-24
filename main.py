@@ -49,6 +49,18 @@ class HintRequest(BaseModel):
 async def serve_frontend():
     return FileResponse("static/index.html")
 
+@app.get("/manifest.json")
+async def serve_manifest():
+    return FileResponse("static/manifest.json", media_type="application/manifest+json")
+
+@app.get("/sw.js")
+async def serve_sw():
+    return FileResponse("static/sw.js", media_type="application/javascript")
+
+@app.get("/favicon.ico")
+async def serve_favicon():
+    return FileResponse("static/favicon.png", media_type="image/png")
+
 
 @app.post("/upload")
 async def upload_pdf(
